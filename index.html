@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Math Work Helper</title>
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/lib/browser/math.js"></script>
+  <style>
+    body { font-family: 'Comic Sans MS', cursive, sans-serif; background: #f7f7f7; }
+    .container { width: 350px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 2px 2px 14px #ccc; padding: 24px;}
+    h2 { text-align: center; }
+    input, button { width: 100%; margin-bottom: 12px; padding: 8px; font-size: 18px; border-radius: 4px; border: 1px solid #ddd;}
+    .scratch-paper { background: #f9f6e7; border: 2px dashed #ccc; min-height: 120px; padding: 12px; font-family: 'Patrick Hand', cursive;}
+    .step { margin-bottom: 10px; }
+    .fake-cursor { display: inline-block; width: 8px; height: 1em; background: #333; vertical-align: bottom; animation: blink 1s infinite; }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+  </style>
+  <link href="https://fonts.googleapis.com/css?family=Patrick+Hand&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h2>Math Scratch Paper</h2>
+    <input type="text" id="equation" placeholder="Type your math equation...">
+    <button onclick="solveEquation()">Show My Work!</button>
+    <div class="scratch-paper" id="work"></div>
+  </div>
+  <script>
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function solveEquation() {
+      const eq = document.getElementById('equation').value;
+      const work = document.getElementById('work');
+      work.innerHTML = '<span class="step">Thinking<span class="fake-cursor"></span></span>';
+      await sleep(800);
+
+      try {
+        let steps = [];
+        // Try to parse for algebra or arithmetic
+        if (eq.includes('=')) {
+          // algebraic: try to isolate x
+          let parts = eq.split('=');
+          let left = math.parse(parts[0]);
+          let right = math.parse(parts[1]);
+          if (eq.includes('x')) {
+            // Only supports simple linear equations like 2x+3=7 for demo
+            let match = parts[0].match(/([+-]?\d*)x([+-]\d+)?/);
+            if (match) {
+              let a = parseInt(match[1] || '1');
+              let b = parseInt(match[2] || '0');
+              let c = parseInt(parts[1]);
+              steps.push(`Original equation: ${eq}`);
+              steps.push(`Step 1: Subtract ${b} from both sides.`);
+              steps.push(`${a}x = ${c - b}`);
+              steps.push(`Step 2: Divide both sides by ${a}.`);
+              steps.push(`x = ${(c - b)/a}`);
+            } else {
+              steps.push("Sorry, can only demo simple equations like 2x+3=7.");
+            }
+          } else {
+            steps.push("Try an equation with 'x' for algebra steps.");
+          }
+        } else {
+          // arithmetic
+          steps.push(`Original problem: ${eq}`);
+          steps.push("Step 1: Write it out.");
+          steps.push(`${eq}`);
+          steps.push("Step 2: Calculate...");
+          let answer = math.evaluate(eq);
+          steps.push(`Final answer: ${answer}`);
+        }
+        // Simulate typing each step
+        work.innerHTML = "";
+        for (let step of steps) {
+          work.innerHTML += `<div class="step">${step}</div>`;
+          await sleep(700 + Math.random()*400);
+        }
+      } catch (err) {
+        work.innerHTML = `<span class="step">Oops, couldn't parse that. Try another equation.</span>`;
+      }
+    }
+  </script>
+</body>
+</html>
